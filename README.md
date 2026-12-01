@@ -61,3 +61,18 @@ classDiagram
     PrescriptionService "1" o-- "0..*" Prescription : зберігає
     PrescriptionService ..> Patient : перевіряє
     PrescriptionService ..> AllergyConflictError : генерує
+   ---
+
+## 5. CI
+
+Для автоматичної перевірки коду та збирання контейнера в репозиторії налаштовано конвеєр неперервної інтеграції на базі **GitHub Actions** (`.github/workflows/ci.yml`), який запускається при кожному `push` та `pull_request` у гілку `main`.
+
+### Контейнеризація (`Dockerfile` та `.dockerignore`)
+* Образ базується на офіційному легкому образі `python:3-slim`.
+* До образу копіюються лише пакет `prescriptions/` та демонстраційний скрипт `main.py` — тести (`tests/`), документація (`*.md`), конфігурація Git/GitHub та кеш виключені через `.dockerignore`.
+* Точка входу (`CMD ["python", "main.py"]`) виконує демонстраційний сценарій і виводить результат у стандартний потік виводу.
+
+Локальне збирання та запуск контейнера:
+```bash
+docker build -t clinic-prescriptions .
+docker run --rm clinic-prescriptions 

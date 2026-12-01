@@ -1,0 +1,11 @@
+﻿.git
+.github
+.gitignore
+.dockerignore
+tests
+__pycache__
+*.py[cod]
+.pytest_cache
+.venv
+*.md
+pyproject.toml
