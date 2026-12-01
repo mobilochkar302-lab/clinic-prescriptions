@@ -61,7 +61,34 @@ classDiagram
     PrescriptionService "1" o-- "0..*" Prescription : зберігає
     PrescriptionService ..> Patient : перевіряє
     PrescriptionService ..> AllergyConflictError : генерує
-   ---
+```
+### Опис архітектурних рішень
+* **Принцип приховування інформації та SRP:** перевірка сумісності діючих речовин препарату з алергенами пацієнта інкапсульована в методах `Patient.has_allergy_to()` та `Allergy.matches()`. Класи модуля не залежать від консольного вводу/виводу та системного годинника (`date` передається явно).
+* **Зв'язки між класами:** використано композицію (`Patient` — `Allergy`), агрегацію (`PrescriptionService` — `Prescription`), асоціацію (`Prescription` — `Patient`) та залежності (`PrescriptionService` від `Patient` та `AllergyConflictError`).
+
+---
+
+## 3. Структура проєкту
+* `prescriptions/models.py` — доменні моделі `Allergy`, `Patient`, `Prescription`.
+* `prescriptions/service.py` — клас винятку `AllergyConflictError` та сервіс `PrescriptionService`.
+* `prescriptions/__init__.py` — публічний інтерфейс модуля.
+* `main.py` — демонстрація виконання всіх трьох юз-кейсів та обробки порушення правила.
+* `tests/test_prescriptions.py` — набір unit-тестів на `pytest`.
+* `Dockerfile` та `.dockerignore` — опис збирання Docker-образу без тестових і службових файлів.
+* `.github/workflows/ci.yml` — конвеєр неперервної інтеграції GitHub Actions.
+
+---
+
+## 4. Запуск та тестування
+
+```bash
+# Демонстрація роботи трьох юз-кейсів
+py main.py
+
+# Запуск unit-тестів
+py -m pytest -v
+```
+---
 
 ## 5. CI
 
@@ -75,4 +102,9 @@ classDiagram
 Локальне збирання та запуск контейнера:
 ```bash
 docker build -t clinic-prescriptions .
-docker run --rm clinic-prescriptions 
+docker run --rm clinic-prescriptions
+```
+
+### Стадії конвеєра GitHub Actions
+1. **`test`** — розгортає середовище Python 3.12 на `ubuntu-latest`, встановлює `pytest` і запускає модульні тести (`pytest -v`).
+2. **`build`** — запускається лише після успішного завершення стадії `test` (`needs: test`), збирає Docker-образ з `Dockerfile` та виконує його одноразовий запуск (`docker run --rm clinic-prescriptions:ci`) для перевірки працездатності в контейнері.
